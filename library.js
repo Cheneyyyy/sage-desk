@@ -39,6 +39,7 @@ function queryMenu(key,values,chosen,name){
  return `<select aria-label="${name}" id="${key}"><option value="">${name}</option>${values.map(s=>`<option ${s===chosen?'selected':''} value="${esc(s)}">${esc(s)}</option>`).join('')}</select>`
 }
 function library(){
+ if(!state.items.length&&state.candidates?.length)return panel('还没有保留的笔记','<p class="dim">先在筛选清单勾选笔记，再点「确认保留」。</p><div class="pad">'+b('去筛选清单','nav','review','primary','list')+'</div>');
  if(!state.items.length)return `<div class="hero"><div><div class="eyebrow always">小红书　/　BILIBILI</div><h2>把收藏整理成可以查找的清单</h2><p>从已有文件或一组分享链接开始。不登录账号，也不会改动原收藏。</p>${b('选择本地清单','nav','import','primary','arrow')}</div>${svgPlant}</div>`+
  panel('适合导入的内容',`<div class="row">${ic('heart',23)}<div class="grow"><b>小红书笔记</b><p class="dim">标题、作者、笔记链接、专辑与收藏日期</p></div></div><div class="row">${ic('book',23)}<div class="grow"><b>B 站视频</b><p class="dim">视频标题、UP 主、BV 号、收藏夹与原链接</p></div></div><div class="row"><div class="grow">可以先用示例模板确认列名，模板只含表头。</div>${b('下载 CSV 模板','template','','','cut')}</div>`)
  const list=subset(),gs=[...new Set(state.items.flatMap(r=>r.folders))].sort(),count=state.items.length;
@@ -115,5 +116,5 @@ document.addEventListener('change',e=>{
  if(e.target.id==='group')cat=e.target.value;else if(e.target.id==='folders')folder=e.target.value;else return;
  offset=0;draw();
 });
-start({name:'收藏整理',sub:'SAGE   /   LIBRARY',note:'小红书　·　B 站<br>只同步已导入的清单',nav:[['list','我的收藏','heart','Library'],['import','批量导入','arrow','Import'],['history','导入记录','list','History']],
- defaults:{items:[],history:[]},action:()=>page==='list'&&state.items.length?b('批量导入','nav','import','primary','plus'):'',views:{list:library,import:inputView,history:historyView},ops});
+start({name:'收藏整理',sub:'SAGE   /   LIBRARY',note:'小红书　·　B 站<br>勾选和保留互相独立',nav:[['review','筛选清单','list','Selection'],['list','我的收藏','heart','Library'],['import','批量导入','arrow','Import'],['history','导入记录','list','History']],
+ defaults:{items:[],history:[]},views:{review:reviewView,list:library,import:inputView,history:historyView},ops:{...ops,...reviewOps}});
