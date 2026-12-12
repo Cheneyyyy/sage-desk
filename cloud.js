@@ -61,7 +61,7 @@ async function pair(raw){
   banner('正在验证此设备…');
   const ticket=await material(te.encode(code)),answer=await requestCloud(ticket,'take');
   const k=await material(await decrypt(ticket,'invite',answer.cipher));
-  await remember('set',k);location.replace('./')
+  await remember('set',k);location.replace(section==='study'&&url.searchParams.get('view')==='grad'?'./?tool=study&view=grad':'./')
  }catch(e){banner(e.message)}finally{if(btn)btn.disabled=false}
 }
 function landing(){
@@ -100,7 +100,7 @@ async function boot(){
   if(!device){pairing();if(token)await pair(token);return}
   if(!Object.hasOwn(tabs,section)){landing();return}
   const script=document.createElement('script');
-  script.src=section==='library'?'./library.js':'./organizer.js';
+  script.src=section==='library'?'./library.js':'./organizer.js?v=2';
   document.body.append(script);
   document.addEventListener('visibilitychange',receive);setInterval(receive,90000)
  }catch{box('<p>未能启动。请使用支持安全存储的普通浏览器。</p>')}

@@ -51,7 +51,9 @@ function taskForm(id){
  const t=state.tasks.find(r=>r.id===id)||{};
  modal('学习任务',field('日期','date',t.date||dayHK(),'date','required')+field('预留分钟','mins',t.mins||30,'number','required min="1" max="1440"')+area('需要做什么','title',t.title,'required maxlength="600"')+(id?b('移除任务','removeTask',id,'neg'):''),v=>{if(!v.title.trim())err('请填写任务');v.mins=+v.mins;return upsert('tasks',id,v)})
 }
-if(section==='study')start({name:tabs.study,sub:'SAGE / STUDY',nav:[['today','今日学习','home','Today'],['plan','修读规划','plan','Plan'],['gpa','成绩模拟','gpa','Grades']],defaults:{},views:{today,plan:longPlan,gpa:grades},ops:{
+if(section==='study'&&url.searchParams.get('view')==='grad')page='grad';
+if(section==='study')start({name:tabs.study,sub:'SAGE / STUDY',nav:[['today','今日学习','home','Today'],['grad','毕业要求','grad','Requirements'],['plan','修读规划','plan','Plan'],['gpa','成绩模拟','gpa','Grades']],defaults:{},views:{today,grad:()=>gradView(false),plan:longPlan,gpa:grades},ops:{
+ hours:guideHours,req:k=>commit(s=>s.requirements[k]=!s.requirements[k]),
  task:taskForm,check:id=>commit(s=>s.checks[id]=s.checks[id]?'':'done'),grade:id=>gradeForm(id),plan:id=>planForm(0,id),
  removePlan:id=>remove('plans',id),removeTask:id=>remove('tasks',id),removeGrade:id=>remove('grades',id)
 }});

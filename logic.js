@@ -41,7 +41,7 @@ function csvRows(text,sep=','){
 const cols={title:['标题','名称','视频标题','笔记标题','原帖标题','视频名称','title','name','display_title','displayTitle','note_title'],
 author:['作者','UP主','up主','up','博主','作者名称','作者昵称','author','uploader','nickname','authorName','uname'],
 url:['链接','笔记链接','视频链接','原链接','原帖链接','地址','URL','url','href','link','note_url','视频地址','share_url','short_link_v2','原帖'],
-folder:['专辑','原收藏夹','收藏夹','分组','收藏夹名称','folder','folder_name','收藏专辑'],category:['分类','category'],site:['来源','平台','platform','site'],
+folder:['专辑','来源列表','原收藏夹','收藏夹','分组','收藏夹名称','folder','folder_name','收藏专辑'],category:['分类','category'],site:['来源','平台','platform','site'],
 memo:['备注','memo','我的备注'],flag:['置顶','标记','flag'],date:['收藏时间','date','fav_time','collected_at'],bv:['BV号','BV','bvid','bv_id','BVID'],noteid:['笔记ID','noteId','note_id']};
 function arrayOf(obj){
  if(Array.isArray(obj))return obj;
@@ -144,3 +144,69 @@ function asCsv(items){
  return '\uFEFF平台,标题,作者,原收藏夹,BV号,链接,收藏时间,分类,备注,置顶\r\n'+items.map(r=>[r.site,r.title,r.author,r.folders.join('、'),r.bv,r.url,r.date,r.category,r.memo,r.flag?'是':'否'].map(encode).join(',')).join('\r\n')
 }
 if(typeof module==='object')module.exports={normalize,arrayOf,rows,combine,asCsv,csvRows,suggest};
+
+// Keep the current chapter open across writes and incoming sync updates.
+const expandedChapters=new Set();
+if(typeof document!=='undefined')document.addEventListener('toggle',e=>{
+ const el=e.target;
+ if(!el.isConnected||!el.matches('details[data-chapter]'))return;
+ const k=el.dataset.chapter;
+ if(el.open)expandedChapters.add(k);else expandedChapters.delete(k)
+},true);
+function chapter(k,name,meta,body){
+ return `<details data-chapter="${esc(k)}" ${expandedChapters.has(k)?'open':''}><summary><span class="grow">${esc(name)}</span><small>${esc(meta)}</small></summary>${body}</details>`
+}
+function guideStatus(grades,course,cat){
+ const row=grades.find(g=>g.kind==='实绩'&&g.code.trim().toUpperCase()===course[0]);
+ if(!row)return '未录入';
+ if(row.cat!==cat||row.credits!==course[2])return '待核对';
+ return calculate([row]).earned>0?'已记学分':'未记学分'
+}
+if(typeof module==='object')module.exports.guideStatus=guideStatus;
+function guideHours(k){
+ modal('登记时数',field(k+' · 已核实的小时数','hours',state.hours[k]??'','number','min="0" step="0.01" max="10000"')+'<small>填写累计时数。留空代表尚未核实。</small>',v=>{
+  const h=Number(v.hours);
+  if(!Number.isFinite(h)||h<0||h>10000)err('请输入 0 到 10000 之间的时数。');
+  return commit(s=>{if(v.hours==='')delete s.hours[k];else s.hours[k]=h})
+ })
+}
+function gradView(localCard=''){
+ const local=!!localCard;
+ const g=source.guide;
+ if(!g?.version)return panel('毕业要求','<p>暂时没有可用的毕业清单。请在电脑打开更新后的学业手册并同步一次。</p>');
+ const grades=state.grades,actual=calculate(grades),recorded=grades.some(x=>x.kind==='实绩');
+ const summary=Object.entries(gradeCats).map(([k,max])=>{
+  const codes=grades.filter(r=>r.kind==='实绩'&&r.cat===k).map(r=>r.code+' '+r.grade).join(' · ');
+  return `<div class="gap"><div class="flex"><strong class="grow">${esc(k)}</strong>${codes?num(actual.groups[k]):'—'} / ${max} ${codes?badge('还差 '+num(Math.max(0,max-actual.groups[k]))):''}</div>${bar(actual.groups[k],max)}<small>${esc(codes||'未录入实绩')}</small></div>`
+ }).join('');
+ const hours=g.hours.map(([name,max,due,text,ref])=>{
+  const h=state.hours[name];
+  return `<div class="milestone"><div class="flex"><strong class="grow">${esc(name)}</strong>${b('登记','hours',name,'sm')}</div><b>${esc(due)}</b><p>${esc(text)}</p><small>${h==null?'待确认':num(h)} / ${num(max)} 小时　·　${esc(ref)}</small>${bar(h||0,max)}</div>`
+ }).join('');
+ const courseList=(arr,cat)=>arr.map(row=>{
+  const [code,name,c,y,h]=row,st=guideStatus(grades,row,cat);
+  return `<div class="row"><div class="grow"><strong>${esc(code)} · ${esc(name)}</strong><small>${esc(y)}　${num(c)} 学分${h?' · '+num(h)+' 小时':''}</small></div>${badge(st,st==='已记学分'?'':st==='待核对'?'amber':'grey')}</div>`
+ }).join('');
+ const years=[...new Set(g.core.map(t=>t[3]))].map(y=>{
+  const arr=g.core.filter(t=>t[3]===y);
+  return chapter(y,y+' · 专业必修',arr.length+' 门 · '+arr.reduce((n,a)=>n+a[2],0)+' 学分',courseList(arr,'专业必修'))
+ }).join('');
+ const topics=g.sections.map(([label,ref,rows],i)=>{
+  const marks=rows.filter(([id])=>id),done=marks.filter(([id])=>state.requirements[id]===true);
+  const items=rows.map(([id,title,note])=>{
+   const on=state.requirements[id]===true;
+   return `<div class="row rule">${id?`<button type="button" class="tick ${on?'yes':''}" data-do="req" data-v="${esc(id)}" aria-pressed="${on}" aria-label="${esc(title)}">${on?ic('check',15):''}</button>`:'<span class="bullet">·</span>'}<div class="grow"><strong>${esc(title)}</strong><p>${esc(note)}</p></div></div>`
+  }).join('');
+  return chapter('rule'+i,label,done.length+' / '+marks.length+' 自查',`<small>${esc(ref)}</small>`+items)
+ }).join('');
+ const links=g.links.filter(([,url])=>/^https:\/\/[a-z0-9.-]+\.edu\.hk\//i.test(url)).map(([label,url])=>`<a href="${esc(url)}" target="_blank" rel="noreferrer noopener">${esc(label)} ↗</a>`).join('');
+ return `<div class="hero"><div><div class="eyebrow always">${esc(g.title)}</div><h2>${recorded?num(actual.earned):'—'} / 152 学分</h2><p>${esc(g.scope)}</p>${b('录入成绩',local?'addGrade':'grade','','primary','plus')}</div>${svgPlant}</div>
+ <div class="cols"><div class="stack">
+ ${panel('时数与期限',hours,local?b('实习记录','card',localCard,'sm'):'','guide')}
+ ${panel('逐项核对','<small>点圆圈记录个人确认。不会更改成绩或向学校提交。</small>'+topics,'','guide')}
+ </div><div class="stack">
+ ${panel('学分分布',summary+'<p class="hint">只计算通过的实绩及认可的转学分。留空表示暂无记录，合计不代表已符合毕业资格。</p>',b('看成绩','nav','gpa','sm'))}
+ ${panel('课程与临床实习','<small>2025 手册 · 24、26–27、31 页。按科目代码、学分及类别对照实绩。跨年课程只列一次，排班以学院通知为准。</small>'+years+chapter('clinical','临床 WIE',g.clinical.length+' 门 · 35 学分',courseList(g.clinical,'临床实习')),'','guide')}
+ </div></div>
+ ${panel('查阅依据',`<div class="flex refs">${links}</div><small>核对日期　${esc(g.version)}　·　标注页码按 PDF 顺序。个人达标情况以学校记录为准。</small>`,local?b('2025 毕业手册','manual','','sm'):'')}`
+}
