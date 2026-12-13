@@ -36,7 +36,7 @@ function subset(){
  [v.title,v.author,v.memo,v.bv,v.url,...v.folders,v.category].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>Number(b.flag)-Number(a.flag))
 }
 function queryMenu(key,values,chosen,name){
- return `<select aria-label="${name}" id="${key}"><option value="">${name}</option>${values.map(s=>`<option ${s===chosen?'selected':''} value="${esc(s)}">${esc(s)}</option>`).join('')}</select>`
+ return `<select aria-label="${name}" id="${key}"><option value="">${name}</option>${values.map(s=>`<option ${s===chosen?'selected':''} value="${esc(s)}">${kbText(s)}</option>`).join('')}</select>`
 }
 function library(){
  if(!state.items.length&&state.candidates?.length)return panel('还没有保留的笔记','<p class="dim">先在筛选清单勾选笔记，再点「确认保留」。</p><div class="pad">'+b('去筛选清单','nav','review','primary','list')+'</div>');
@@ -48,9 +48,9 @@ function library(){
  return panel('全部收藏 · '+num(count),`<div class="actions">${filter('site',[['all','全部'],['小红书','小红书'],['B 站','B 站']],site)}${b('只看置顶','pins','',pins?'chosen':'','flag')}</div>
  <div class="actions pad"><input class="wide" id="collectSearch" aria-label="搜索收藏" placeholder="找标题、作者、BV 号或备注" value="${esc(q)}">${queryMenu('group',opts(),cat,'全部分类')}${queryMenu('folders',gs,folder,'全部收藏夹')}${b('重置筛选','clear','','lite')}</div>
  <div class="flex pad"><span class="grow dim">筛选后 ${num(list.length)} 条　·　已选 ${sel.size} 条</span>${b('选取本页','choose','','sm')}${sel.size?b('批量改分类','multi','','sm primary')+b('取消选择','deselect','','sm lite'):''}</div>
- <div>${visible.map(r=>`<div class="row"><button data-do="pick" class="pick ${sel.has(r.key)?'active':''}" aria-label="选取 ${esc(r.title||r.key)}" aria-pressed="${sel.has(r.key)}" data-v="${esc(r.key)}">${sel.has(r.key)?ic('check',14):''}</button><div class="grow"><div class="flex">${badge(r.site,'grey')}${badge(r.category,r.category==='待整理'?'amber':'')} <small>${esc(r.folders.join(' / '))}</small></div>
- <strong class="gap">${esc(r.title||r.bv||'只有链接 · 待补标题')}</strong>
- <small>${esc([r.author,r.bv,r.date].filter(Boolean).join('  ·  ')||'作者或日期未提供')}</small>${r.memo?`<p>${esc(r.memo)}</p>`:''}</div>
+ <div>${visible.map(r=>`<div class="row"><button data-do="pick" class="pick ${sel.has(r.key)?'active':''}" aria-label="选取 ${esc(r.title||r.key)}" aria-pressed="${sel.has(r.key)}" data-v="${esc(r.key)}">${sel.has(r.key)?ic('check',14):''}</button><div class="grow"><div class="flex">${badge(r.site,'grey')}${badge(Knowledge.plain(r.category),r.category==='待整理'?'amber':'')} <small>${kbText(r.folders.join(' / '))}</small></div>
+ <strong class="gap">${kbText(r.title||r.bv||'只有链接 · 待补标题')}</strong>
+ <small>${kbText([r.author,r.bv,r.date].filter(Boolean).join('  ·  ')||'作者或日期未提供')}</small>${r.memo?`<p>${kbText(r.memo)}</p>`:''}</div>
  <div class="flex">${b(r.flag?'已置顶':'置顶','pin',r.key,r.flag?'sm chosen':'sm lite')}${b('整理','edit',r.key,'sm')}${r.url?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">原帖 ↗</a>`:''}</div></div>`).join('')||empty('没有找到匹配的收藏。')}</div>
  <div class="flex pad">${offset?b('上一页','previous','','sm'):''}<span class="grow dim">${list.length?offset+1:0} – ${Math.min(offset+per,list.length)} / ${list.length}</span>${offset+per<list.length?b('下一页','next','','sm'):''}</div>`,
  `<div class="actions">${b('导出筛选结果','csv','','sm','cut')}${b('备份全部','json','','sm','cut')}</div>`)
@@ -116,5 +116,6 @@ document.addEventListener('change',e=>{
  if(e.target.id==='group')cat=e.target.value;else if(e.target.id==='folders')folder=e.target.value;else return;
  offset=0;draw();
 });
-start({name:'收藏整理',sub:'SAGE   /   LIBRARY',note:'小红书　·　B 站<br>勾选和保留互相独立',nav:[['review','筛选清单','list','Selection'],['list','我的收藏','heart','Library'],['import','批量导入','arrow','Import'],['history','导入记录','list','History']],
- defaults:{items:[],history:[]},views:{review:reviewView,list:library,import:inputView,history:historyView},ops:{...ops,...reviewOps}});
+if(new URLSearchParams(location.search).get('view')==='review')page='review';
+start({name:'收藏整理',sub:'SAGE   /   LIBRARY',note:'按问题找方法<br>按场景回看原帖',nav:[['knowledge','知识库','book','Knowledge'],['review','筛选清单','list','Selection'],['list','我的收藏','heart','Library'],['import','批量导入','arrow','Import'],['history','导入记录','list','History']],
+ defaults:{items:[],history:[]},views:{knowledge:knowledgeView,review:reviewView,list:library,import:inputView,history:historyView},ops:{...ops,...reviewOps,...knowledgeOps}});

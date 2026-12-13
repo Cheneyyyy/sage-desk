@@ -62,11 +62,11 @@ async function pair(raw){
   banner('正在验证此设备…');
   const ticket=await material(te.encode(code)),answer=await requestCloud(ticket,'take');
   const k=await material(await decrypt(ticket,'invite',answer.cipher));
-  await remember('set',k);location.replace(section==='chat'?'./?tool=chat':section==='library'?'./?tool=library&view=review':section==='study'&&url.searchParams.get('view')==='grad'?'./?tool=study&view=grad':'./')
+  await remember('set',k);location.replace(section==='chat'?'./?tool=chat':section==='library'?'./?tool=library&view='+(url.searchParams.get('view')==='review'?'review':'knowledge'):section==='study'&&url.searchParams.get('view')==='grad'?'./?tool=study&view=grad':'./')
  }catch(e){banner(e.message)}finally{if(btn)btn.disabled=false}
 }
 function landing(){
- box('<section class="hero"><div><h1>今天从哪里开始？</h1><p>此浏览器已配对。打开工具查看最新记录。</p></div>'+svgPlant+'</section><section class="panel pad">'+Object.entries(tabs).map(([k,title],i)=>'<a class="row tool" href="./?tool='+k+(k==='library'?'&view=review':'')+'">'+ic(['book','heart','chip','chat'][i],23)+'<div class="grow"><strong>'+title+'</strong><small>'+['每日计划、成绩与学期安排','筛选清单 · 我的收藏','项目摘要与接手安排','三方群聊、私聊和点名'][i]+'</small></div>'+ic('right')+'</a>').join('')+'</section><button id="forget" class="btn lite pad">解除此浏览器配对</button>');
+ box('<section class="hero"><div><h1>今天从哪里开始？</h1><p>此浏览器已配对。打开工具查看最新记录。</p></div>'+svgPlant+'</section><section class="panel pad">'+Object.entries(tabs).map(([k,title],i)=>'<a class="row tool" href="./?tool='+k+(k==='library'?'&view=knowledge':'')+'">'+ic(['book','heart','chip','chat'][i],23)+'<div class="grow"><strong>'+title+'</strong><small>'+['每日计划、成绩与学期安排','知识库 · 筛选清单 · 我的收藏','项目摘要与接手安排','三方群聊、私聊和点名'][i]+'</small></div>'+ic('right')+'</a>').join('')+'</section><button id="forget" class="btn lite pad">解除此浏览器配对</button>');
  document.querySelector('#forget').onclick=async()=>{if(confirm('只解除这个浏览器的配对，云端资料将保留。')){await remember('delete');location.replace('./')}}
 }
 let device,lastSync='',checking=false;
@@ -110,14 +110,16 @@ async function boot(){
    return
   }
   if(section==='library'){
-   const css=document.createElement('link');css.rel='stylesheet';css.href='./review.css?v=1';document.head.append(css);
-   const review=document.createElement('script');review.src='./review.js?v=1';review.async=false;
-   review.onerror=()=>box('<p>筛选清单加载失败，请刷新重试。</p>');
-   document.body.append(review)
+   for(const file of ['knowledge','review']){
+    const css=document.createElement('link');css.rel='stylesheet';css.href='./'+file+'.css?v=2';document.head.append(css);
+    const part=document.createElement('script');part.src='./'+file+'.js?v=2';part.async=false;
+    part.onerror=()=>box('<p>收藏整理加载失败，请刷新重试。</p>');
+    document.body.append(part)
+   }
   }
   const script=document.createElement('script');
   script.async=false;
-  script.src=section==='library'?'./library.js?v=2':'./organizer.js?v=2';
+  script.src=section==='library'?'./library.js?v=3':'./organizer.js?v=2';
   if(section==='library')script.onerror=()=>box('<p>收藏整理加载失败，请刷新重试。</p>');
   document.body.append(script);
   document.addEventListener('visibilitychange',receive);setInterval(receive,90000)

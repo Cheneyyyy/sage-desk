@@ -17,7 +17,7 @@ function reviewRows(){
 function reviewMenu(key,name,rows){
  const counts=new Map();
  for(const r of rows)if(r[key])counts.set(r[key],(counts.get(r[key])||0)+1);
- return `<select id="rv-${key}" aria-label="${name}"><option value="">${name}</option>${[...counts].map(([v,n])=>`<option value="${esc(v)}" ${reviewFilters[key]===v?'selected':''}>${esc(v)} · ${n}</option>`).join('')}</select>`
+ return `<select id="rv-${key}" aria-label="${name}"><option value="">${name}</option>${[...counts].map(([v,n])=>`<option value="${esc(v)}" ${reviewFilters[key]===v?'selected':''}>${kbText(v)} · ${n}</option>`).join('')}</select>`
 }
 function reviewView(){
  const {all,selected,saved,sets,matches,available}=reviewRows(),f=reviewFilters;
@@ -27,10 +27,10 @@ function reviewView(){
  const cards=shown.map(r=>{
   const done=saved.has(reviewKey(r)),n=reviewNumber(r.n);
   return `<article class="rv-note ${r.picked&&!done?'marked':''}">
-  <div class="rv-top"><span class="rv-num">${n}</span><span class="rv-path">${esc(r.g)} <span> / </span> ${esc(r.s)}</span>${r.v?badge('视频','grey'):''}${r.review?badge('复核','amber'):''}</div>
-  <h3>${esc(r.title)}</h3>
-  <small>${esc(r.author)}${r.album?'　·　'+esc(r.album):''}</small>
-  ${r.note?`<p class="rv-hint">${esc(r.note)}</p>`:''}
+  <div class="rv-top"><span class="rv-num">${n}</span><span class="rv-path">${kbText(r.g)} <span> / </span> ${kbText(r.s)}</span>${r.v?badge('视频','grey'):''}${r.review?badge('复核','amber'):''}</div>
+  <h3>${kbText(r.title)}</h3>
+  <small>${kbText(r.author)}${r.album?'　·　'+kbText(r.album):''}</small>
+  ${r.note?`<p class="rv-hint">${kbText(r.note)}</p>`:''}
   <div class="rv-foot"><a href="https://www.xiaohongshu.com/explore/${esc(r.id)}" target="_blank" rel="noopener noreferrer">原帖 ↗</a>
   ${b('复制标题','rvCopy',r.id,'lite')}
   ${done?badge('已保留'):`<button class="btn ${r.picked?'chosen':''}" data-do="rvToggle" data-v="${esc(r.id)}" aria-label="勾选 ${n}" aria-pressed="${r.picked}">${ic(r.picked?'check':'plus',16)}${r.picked?'已选':'选中'}</button>`}</div></article>`
