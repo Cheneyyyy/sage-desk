@@ -51,7 +51,7 @@ function library(){
  <div>${visible.map(r=>`<div class="row"><button data-do="pick" class="pick ${sel.has(r.key)?'active':''}" aria-label="选取 ${esc(r.title||r.key)}" aria-pressed="${sel.has(r.key)}" data-v="${esc(r.key)}">${sel.has(r.key)?ic('check',14):''}</button><div class="grow"><div class="flex">${badge(r.site,'grey')}${badge(Knowledge.plain(r.category),r.category==='待整理'?'amber':'')} <small>${kbText(r.folders.join(' / '))}</small></div>
  <strong class="gap">${kbText(r.title||r.bv||'只有链接 · 待补标题')}</strong>
  <small>${kbText([r.author,r.bv,r.date].filter(Boolean).join('  ·  ')||'作者或日期未提供')}</small>${r.memo?`<p>${kbText(r.memo)}</p>`:''}</div>
- <div class="flex">${b(r.flag?'已置顶':'置顶','pin',r.key,r.flag?'sm chosen':'sm lite')}${b('整理','edit',r.key,'sm')}${r.url?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">原帖 ↗</a>`:''}</div></div>`).join('')||empty('没有找到匹配的收藏。')}</div>
+ <div class="flex">${b(r.flag?'已置顶':'置顶','pin',r.key,r.flag?'sm chosen':'sm lite')}${b('整理','edit',r.key,'sm')}${r.url?`<a class="btn sm" target="_blank" rel="noopener noreferrer" href="${esc(r.url)}">原帖 ${ic('right',15)}</a>`:''}</div></div>`).join('')||empty('没有找到匹配的收藏。')}</div>
  <div class="flex pad">${offset?b('上一页','previous','','sm'):''}<span class="grow dim">${list.length?offset+1:0} – ${Math.min(offset+per,list.length)} / ${list.length}</span>${offset+per<list.length?b('下一页','next','','sm'):''}</div>`,
  `<div class="actions">${b('导出筛选结果','csv','','sm','cut')}${b('备份全部','json','','sm','cut')}</div>`)
 }

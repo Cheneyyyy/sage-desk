@@ -31,7 +31,7 @@ function reviewView(){
   <h3>${kbText(r.title)}</h3>
   <small>${kbText(r.author)}${r.album?'　·　'+kbText(r.album):''}</small>
   ${r.note?`<p class="rv-hint">${kbText(r.note)}</p>`:''}
-  <div class="rv-foot"><a href="https://www.xiaohongshu.com/explore/${esc(r.id)}" target="_blank" rel="noopener noreferrer">原帖 ↗</a>
+  <div class="rv-foot"><a href="https://www.xiaohongshu.com/explore/${esc(r.id)}" target="_blank" rel="noopener noreferrer">原帖 ${ic('right',15)}</a>
   ${b('复制标题','rvCopy',r.id,'lite')}
   ${done?badge('已保留'):`<button class="btn ${r.picked?'chosen':''}" data-do="rvToggle" data-v="${esc(r.id)}" aria-label="勾选 ${n}" aria-pressed="${r.picked}">${ic(r.picked?'check':'plus',16)}${r.picked?'已选':'选中'}</button>`}</div></article>`
  }).join('');
