@@ -59,8 +59,9 @@ if(section==='study')start({name:tabs.study,sub:'SAGE / STUDY',nav:[['today','�
 }});
 let term='';
 function projectView(){
+ const usage=typeof SageUsage==='undefined'?'':SageUsage.mobile(source.usage);
  const arr=source.projects.filter(p=>[p.name,p.owner,state.owners[p.id],state.progress[p.id]].join(' ').toLowerCase().includes(term.toLowerCase()));
- return card('这里只显示电脑同步的摘要。拟接手和下一步会同步回电脑，保存后不会发消息或调用模型。')+panel('项目 · '+arr.length,`<input placeholder="查找项目或负责人" aria-label="搜索项目" value="${esc(term)}" id="filterProjects">${arr.map(p=>`<div class="row"><div class="grow"><strong>${esc(p.name)}</strong>　${badge(p.status||'待核实')}<p>${esc(state.progress[p.id]||'')}</p><small>${esc(p.date)}　${esc(p.owner||'未记录')} ${esc(p.issues.join(' · '))}</small>${state.owners[p.id]?badge('拟交给 '+state.owners[p.id]):''}</div>${b('安排','person',p.id,'sm')}</div>`).join('')}`)
+ return usage+card('拟接手和下一步会同步回电脑，保存后不会发消息或调用模型。')+panel('项目 · '+arr.length,`<input placeholder="查找项目或负责人" aria-label="搜索项目" value="${esc(term)}" id="filterProjects">${arr.map(p=>`<div class="row"><div class="grow"><strong>${esc(p.name)}</strong>　${badge(p.status||'待核实')}<p>${esc(state.progress[p.id]||'')}</p><small>${esc(p.date)}　${esc(p.owner||'未记录')} ${esc(p.issues.join(' · '))}</small>${state.owners[p.id]?badge('拟交给 '+state.owners[p.id]):''}</div>${b('安排','person',p.id,'sm')}</div>`).join('')}`)
 }
 document.addEventListener('input',e=>{if(e.target.id==='filterProjects'){term=e.target.value;if(!e.isComposing)draw()}});
 if(section==='projects')start({name:tabs.projects,sub:'SAGE / DESK',nav:[['projects','项目与接力','project','Projects']],views:{projects:projectView},defaults:{},ops:{

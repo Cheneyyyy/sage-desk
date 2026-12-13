@@ -109,6 +109,10 @@ async function boot(){
    }
    return
   }
+  if(section==='projects'){
+   const css=document.createElement('link');css.rel='stylesheet';css.href='./usage.css?v=1';document.head.append(css);
+   const meter=document.createElement('script');meter.async=false;meter.src='./usage.js?v=1';document.body.append(meter)
+  }
   if(section==='library'){
    for(const file of ['knowledge','review']){
     const css=document.createElement('link');css.rel='stylesheet';css.href='./'+file+'.css?v=2';document.head.append(css);
@@ -119,7 +123,7 @@ async function boot(){
   }
   const script=document.createElement('script');
   script.async=false;
-  script.src=section==='library'?'./library.js?v=4':'./organizer.js?v=2';
+  script.src=section==='library'?'./library.js?v=4':'./organizer.js?v=3';
   if(section==='library')script.onerror=()=>box('<p>收藏整理加载失败，请刷新重试。</p>');
   document.body.append(script);
   document.addEventListener('visibilitychange',receive);setInterval(receive,90000)

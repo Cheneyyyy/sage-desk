@@ -1,0 +1,33 @@
+.usage-block{align-self:stretch;width:100%;font-variant-numeric:tabular-nums;min-width:0;line-height:1.48}
+.agent .usage-block{border-bottom:1px solid var(--line);padding:4px 0 13px;margin:0 0 5px}
+.usage-label,.usage-stamp,.usage-note{font-size:12px;color:var(--muted)}
+.usage-label:not(:first-child){margin-top:9px}
+.usage-label span,.usage-detail span{display:inline-block}
+.usage-stamp{margin-top:6px}
+.usage-old{color:#875222}
+.usage-number,.usage-empty{display:block;color:var(--brand);font-size:clamp(22px,2.05vw,29px);letter-spacing:-.025em;font-weight:600;line-height:1.3;margin:3px 0 8px}
+.usage-empty{font-size:16px;min-height:40px;color:var(--muted)}
+.usage-detail{font-size:13px;color:var(--ink);margin-top:7px}
+.usage-fill{height:5px;overflow:hidden;border-radius:8px;background:#e2eae1}
+.usage-fill i{display:block;border-radius:8px;height:100%;background:#5c826a}
+.usage-money{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;margin-top:10px}
+.usage-money span{color:var(--muted)}
+.usage-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.usage-cell{padding:0 16px;min-width:0}
+.usage-cell:first-child{padding-left:0}
+.usage-cell+.usage-cell{border-left:1px solid var(--line)}
+.usage-cell>strong{display:block;font-size:15px;color:var(--brand);margin-bottom:6px}
+.usage-note{margin:13px 0 0}
+.usage-nav{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap}
+.usage-nav .actions{display:flex;gap:6px;flex-wrap:wrap}
+.usage-nav a{font-size:13px}
+@media(max-width:760px){
+ .usage-grid{display:block}
+ .usage-grid .usage-cell{padding:11px 0;display:grid;grid-template-columns:clamp(84px,25vw,120px) 1fr;gap:8px;align-items:start;border-left:0}
+ .usage-cell+.usage-cell{border-top:1px solid var(--line)}
+ .usage-cell>strong{font-size:14px}
+ .usage-cell .usage-number{font-size:22px;margin:1px 0 5px}
+ .usage-cell .usage-stamp,.usage-cell .usage-detail{margin-top:4px}
+ .usage-cell .usage-detail{font-size:12px}
+ .usage-nav small{line-height:1.55}
+}
