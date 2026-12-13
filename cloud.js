@@ -112,7 +112,7 @@ async function boot(){
   if(section==='library'){
    for(const file of ['knowledge','review']){
     const css=document.createElement('link');css.rel='stylesheet';css.href='./'+file+'.css?v=2';document.head.append(css);
-    const part=document.createElement('script');part.src='./'+file+'.js?v=3';part.async=false;
+    const part=document.createElement('script');part.src='./'+file+'.js?v=4';part.async=false;
     part.onerror=()=>box('<p>收藏整理加载失败，请刷新重试。</p>');
     document.body.append(part)
    }

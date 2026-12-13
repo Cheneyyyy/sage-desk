@@ -66,7 +66,14 @@ const Knowledge=(()=>{
    if(c.stage!=='长期保留')c.stage='已实践'
   }
  }
- return {plain,rank,stamp,mark,practice}
+ function sourceLink(s){
+  if(s.id.startsWith('gh:')){
+   const repo=/^https:\/\/github\.com\/([A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9_][A-Za-z0-9_.-]{0,99})$/.exec(s.url);
+   return !!repo&&s.id==='gh:'+repo[1].toLowerCase()
+  }
+  return /^https:\/\/(?:xhslink\.com\/o\/[a-zA-Z0-9]+|www\.xiaohongshu\.com\/explore\/[a-f0-9]{24}|www\.bilibili\.com\/video\/BV[A-Za-z0-9]{10}|b23\.tv\/[a-zA-Z0-9]+)$/.test(s.url);
+ }
+ return {plain,rank,stamp,mark,practice,sourceLink}
 })();
 if(typeof module==='object')module.exports=Knowledge;
 
@@ -87,7 +94,7 @@ function kbDate(){
 }
 function kbLink(s,at=''){
  if(!s)return '';
- const safe=/^https:\/\/(?:xhslink\.com\/o\/[a-zA-Z0-9]+|www\.xiaohongshu\.com\/explore\/[a-f0-9]{24}|www\.bilibili\.com\/video\/BV[A-Za-z0-9]{10}|b23\.tv\/[a-zA-Z0-9]+)$/.test(s.url);
+ const safe=Knowledge.sourceLink(s);
  return `<div class="kb-ref"><small>${kbText(s.author)}${s.duration?' · '+kbText(s.duration):''}${at?'　/　从 '+esc(at)+' 看起':''}</small>
  ${safe?`<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${kbText(s.title)} ${ic('right',15)}</a>`:kbText(s.title)}</div>`
 }
