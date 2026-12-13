@@ -21,6 +21,12 @@
 .usage-nav{display:flex;justify-content:space-between;align-items:center;gap:6px 16px;flex-wrap:wrap}
 .usage-nav .actions{display:flex;gap:6px;flex-wrap:wrap}
 .usage-nav a{font-size:13px}
+.credit-check{margin-top:9px;padding:6px 9px;font-size:12px;background:#e6eee5;color:#254f45;border-radius:7px;line-height:1.55}
+.credit-check.warn,.credit-check.stale,.credit-check.stop{background:#f7eddc;color:#774715}
+.credit-check.stop{font-weight:600}
+.usage-extra{font-size:14px;margin-top:12px}
+.usage-extra summary{cursor:pointer;color:var(--brand)}
+.usage-extra .usage-block{margin-top:12px;max-width:320px}
 @media(max-width:760px){
  .usage-grid{display:block}
  .usage-grid .usage-cell{padding:11px 0;display:grid;grid-template-columns:clamp(84px,25vw,120px) 1fr;gap:8px;align-items:start;border-left:0}
