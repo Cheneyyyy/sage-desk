@@ -110,8 +110,8 @@ async function boot(){
    return
   }
   if(section==='projects'){
-   const css=document.createElement('link');css.rel='stylesheet';css.href='./usage.css?v=2';document.head.append(css);
-   const meter=document.createElement('script');meter.async=false;meter.src='./usage.js?v=2';document.body.append(meter)
+   const css=document.createElement('link');css.rel='stylesheet';css.href='./usage.css?v=3';document.head.append(css);
+   const meter=document.createElement('script');meter.async=false;meter.src='./usage.js?v=3';document.body.append(meter)
   }
   if(section==='library'){
    for(const file of ['knowledge','review']){

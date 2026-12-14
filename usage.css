@@ -24,6 +24,10 @@
 .credit-check{margin-top:9px;padding:6px 9px;font-size:12px;background:#e6eee5;color:#254f45;border-radius:7px;line-height:1.55}
 .credit-check.warn,.credit-check.stale,.credit-check.stop{background:#f7eddc;color:#774715}
 .credit-check.stop{font-weight:600}
+.credit-plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(108px,100%),1fr));gap:5px 10px;margin-top:10px;padding:9px 10px;background:#f0f4ee;border-radius:8px}
+.credit-plan span,.credit-forecast{font-size:12px;color:var(--muted)}
+.credit-plan b{display:block;color:var(--brand);font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.credit-forecast{margin:6px 0;line-height:1.55}
 .usage-extra{font-size:14px;margin-top:12px}
 .usage-extra summary{cursor:pointer;color:var(--brand)}
 .usage-extra .usage-block{margin-top:12px;max-width:320px}
@@ -35,5 +39,8 @@
  .usage-cell .usage-number{font-size:22px;margin:1px 0 5px}
  .usage-cell .usage-stamp,.usage-cell .usage-detail{margin-top:4px}
  .usage-cell .usage-detail{font-size:12px}
+ .credit-plan{grid-template-columns:1fr;padding:8px;gap:3px}
+ .credit-plan>div{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 6px}
+ .credit-plan b{font-size:13px}
  .usage-nav small{line-height:1.55}
 }
